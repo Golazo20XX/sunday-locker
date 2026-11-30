@@ -34,8 +34,8 @@ function lvGames(wk,season){return jget('https://site.api.espn.com/apis/site/v2/
   var lab=st==='pre'?new Date(ev.date).toLocaleString('es',{weekday:'short',hour:'2-digit',minute:'2-digit'}):st==='post'?'Final':(ty.name==='STATUS_HALFTIME'?'Medio tiempo':(per>4?'TE ':'Q'+per+' ')+(s.displayClock||''));
   var tms=(c.competitors||[]).map(function(x){return {t:nfl(x.team&&x.team.abbreviation),s:x.score}});
   var score=tms.length===2?tms[1].t+' '+tms[1].s+' - '+tms[0].s+' '+tms[0].t:'';
-  tms.forEach(function(x){g[x.t]={rem:rem,state:st,lab:lab,score:st==='pre'?'':score}})});
- LV.any=any;LV.started=started;return g})}
+  tms.forEach(function(x){g[x.t]={rem:rem,state:st,lab:lab,score:st==='pre'?'':score,start:Date.parse(ev.date)||0}})});
+ LV.any=any;LV.started=started;window.LVG=g;window.LVGt=Date.now();return g})}
 function liveLoad(force){var lid=R.liga_id;if(!lid||LV.busy)return Promise.resolve();
  if(!force&&LV.t&&Date.now()-LV.t<(LV.any?LVCFG.fast:LVCFG.slow)-1000)return Promise.resolve();
  LV.busy=true;if(LV.lid!==lid){LV={lid:lid,wk:0,season:'',names:null,namesT:0,m:null,games:{},t:0,err:'',busy:true,any:false,started:false}}
