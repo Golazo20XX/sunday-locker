@@ -158,7 +158,7 @@ function moreHtml(mode){var ks=ligaNames(),h='<div class="mtop"><div class="grab
  return h+'<div class="mft">SUNDAY LOCKER</div>'}
 function openMore(mode){$('mpn').innerHTML=moreHtml(mode);if(mode==='alerts'){alMarkSeen();header()}$('mpn').scrollTop=0;$('more').classList.add('open');if(NV.ov!=='m'){NV.ov='m';history.pushState({v:snap(),ov:'m'},'');NV.n++}navBar()}
 function closeMore(silent){if(NV.ov!=='m'){$('more').classList.remove('open');return}$('more').classList.remove('open');NV.ov=null;navBar();if(silent!==true)history.back()}
-function pickLiga2(i){var ks=ligaNames();if(ks[i]===LIGA){closeMore();return}closeMore();setLiga(i)}
+function pickLiga2(i){var ks=ligaNames();if(ks[i]===LIGA){closeMore();return}closeMore(true);history.replaceState({v:snap()},'');setLiga(i)}
 
 function doRefresh(){if(NV.busy)return Promise.resolve();NV.busy=true;var t0=Date.now();
  var r=$('mref');if(r){r.classList.add('spin');r.querySelector('small').textContent='Actualizando…'}
