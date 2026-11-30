@@ -352,7 +352,7 @@ def factores_rival(pg26, pg25):
     return fac
 
 
-def proyectar(df, cal, fac_rival, les, semana, ahora):
+def proyectar(df, cal, fac_rival, les, semana, ahora, reemp_fn=None):
     semanas = list(range(semana, ULT_SEM + 1))
     imp_avg = cal["imp"].mean() if cal["imp"].notna().any() else 22.5
     calx = cal.set_index(["nfl", "week"])
@@ -365,6 +365,14 @@ def proyectar(df, cal, fac_rival, les, semana, ahora):
     df["O"] = df["O"] * (1 + df["ajuste"])
     tot_opp = np.where(df["pos"] == "RB", df["carr"].fillna(0) + df["tgt"].fillna(0), df["tgt"].fillna(0))
     df["opp_g"] = tot_opp / df["G"].replace(0, np.nan)
+    rp = None
+    if reemp_fn is not None:
+        try:
+            rp = reemp_fn(df)
+            print(f"Reemplazos: {len(rp.W)} bajas posibles con volumen repartido entre compañeros")
+        except Exception as e:
+            print(f"AVISO: no pude calcular reemplazos ({e}); uso el volumen heredado de antes")
+    df["reemplazo_nota"] = ""     
 
     def disponible(r, w):
         if w == semana:
@@ -388,6 +396,13 @@ def proyectar(df, cal, fac_rival, les, semana, ahora):
         fade = ((P["FADE_HI"] - df["O"]) / (P["FADE_HI"] - P["FADE_LO"])).clip(0, 1)
         fade = np.where(df["pos"] == "RB", 1, fade)
         vol = np.minimum(cap, P["VOL_ABS"] * vac / np.maximum(1 - vac, 0.3)) * fade * (share > 0)
+        ex = pd.Series(0.0, index=df.index)
+        if rp is not None:  # reparto con datos (partidos sin él + depth chart) en vez del % igual para todos
+            vol = vol * 0
+            ex = rp.extra(disp)
+            if w == semana:
+                for j, t in rp.notas(disp).items():
+                    df.at[j, "reemplazo_nota"] = t
         # Cambio de QB titular (solo si no hay línea de Vegas para esa semana)
         qbf = pd.Series(1.0, index=df.index)
         qbs = df[(df["pos"] == "QB") & (df["pases"].fillna(0) >= P["QB_MIN_PASES"])]
@@ -419,7 +434,7 @@ def proyectar(df, cal, fac_rival, les, semana, ahora):
                 fq = 1
             else:
                 fv, fq = 1, qbf[i]
-            val = r["O"] * (1 + vol[i]) * fr * fv * fq * disp[i]
+            val = (r["O"] * (1 + vol[i]) + ex[i]) * fr * fv * fq * disp[i]
             filas.append((val, c["rival"], fr, fv))
         raw = pd.Series([f[0] for f in filas], index=df.index)
         # Calibración: se encogen las proyecciones altas (sesgo medido en semanas pasadas)
@@ -538,7 +553,7 @@ def main():
     cal = calendario(games, TEMPORADA)
     fac = factores_rival(pg26, pg25)
     les = estado_lesiones(slp, espn, cal, semana)
-    df, proy, det = proyectar(df, cal, fac, les, semana, ahora); import mezcla; proy = mezcla.aplicar(df, proy, semana, cal, ahora, sl_a_gsis, PTS, TEMPORADA); import kdst; proy = kdst.aplicar(df, proy, semana, cal, ahora, pg26); import clima; proy0 = proy; proy, AJ = clima.aplicar(df, proy, games, cal, semana, slp); clima.guardar(df, proy0, proy, semana, cal, ahora); clima.medir(pg26)
+    import reemplazos; df, proy, det = proyectar(df, cal, fac, les, semana, ahora, lambda d: reemplazos.Reemplazos(d, pg26, slp, gsis_a_sl, tasas)); import mezcla; proy = mezcla.aplicar(df, proy, semana, cal, ahora, sl_a_gsis, PTS, TEMPORADA); import kdst; proy = kdst.aplicar(df, proy, semana, cal, ahora, pg26); import clima; proy0 = proy; proy, AJ = clima.aplicar(df, proy, games, cal, semana, slp); clima.guardar(df, proy0, proy, semana, cal, ahora); clima.medir(pg26)
 
     # Puntos ROS: semanas restantes (la actual solo si su partido no empezó)
     inicio = cal.set_index(["nfl", "week"])["inicio"]
@@ -593,7 +608,7 @@ def main():
         rr = d.sort_values("ros", ascending=False)
         ros_sem = (d["ros"] / d["partidos_rest"].replace(0, np.nan)).round(2)
         # Proyección por semana: jugadores con dueño + 60 mejores libres
-        keep = d[d["dueno"] != "Libre"].index.union(d[d["dueno"] == "Libre"].nlargest(60, "ros").index)
+        keep = d[d["dueno"] != "Libre"].index.union(d[d["dueno"] == "Libre"].nlargest(60, "ros").index) \             .union(d[d["dueno"] == "Libre"].nlargest(40, "proy").index)  # + los libres que más proyectan esta semana (reemplazos)
         ps = d.loc[keep].sort_values("ros", ascending=False)
         semcols = {f"S{w}": (proy.loc[ps.index, w] if w in proy.columns else "") for w in range(1, ULT_SEM + 1)}
         nov = d[d["prob"] < 1].sort_values("ros", ascending=False)
