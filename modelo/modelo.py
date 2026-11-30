@@ -372,7 +372,7 @@ def proyectar(df, cal, fac_rival, les, semana, ahora, reemp_fn=None):
             print(f"Reemplazos: {len(rp.W)} bajas posibles con volumen repartido entre compañeros")
         except Exception as e:
             print(f"AVISO: no pude calcular reemplazos ({e}); uso el volumen heredado de antes")
-    df["reemplazo_nota"] = ""     
+    df["reemplazo_nota"] = ""
 
     def disponible(r, w):
         if w == semana:
@@ -506,7 +506,7 @@ def main():
     pbp26 = bajar("pbp", "parquet", y=TEMPORADA)
     pbp25 = bajar("pbp", "parquet", y=TEMPORADA - 1)
     slp = bajar("sl_players", "json") or {}
-    espn = bajar("espn_inj", "json"); [p.update(team="LA") for p in slp.values() if p.get("team") == "LAR"]      
+    espn = bajar("espn_inj", "json"); [p.update(team="LA") for p in slp.values() if p.get("team") == "LAR"]
     if games is None or st26 is None or st25 is None:
         sys.exit("Faltan datos esenciales de nflverse: no actualizo para no dejar la app con datos malos.")
 
@@ -608,7 +608,8 @@ def main():
         rr = d.sort_values("ros", ascending=False)
         ros_sem = (d["ros"] / d["partidos_rest"].replace(0, np.nan)).round(2)
         # Proyección por semana: jugadores con dueño + 60 mejores libres
-        keep = d[d["dueno"] != "Libre"].index.union(d[d["dueno"] == "Libre"].nlargest(60, "ros").index) \             .union(d[d["dueno"] == "Libre"].nlargest(40, "proy").index)  # + los libres que más proyectan esta semana (reemplazos)
+        # + los libres que más proyectan esta semana (para que aparezcan los reemplazos)
+        keep = d[d["dueno"] != "Libre"].index.union(d[d["dueno"] == "Libre"].nlargest(60, "ros").index).union(d[d["dueno"] == "Libre"].nlargest(40, "proy").index)
         ps = d.loc[keep].sort_values("ros", ascending=False)
         semcols = {f"S{w}": (proy.loc[ps.index, w] if w in proy.columns else "") for w in range(1, ULT_SEM + 1)}
         nov = d[d["prob"] < 1].sort_values("ros", ascending=False)
@@ -642,7 +643,7 @@ def main():
                                        nota=[les.get(k, {}).get("nota", "") for k in nov["clave_les"]])[
                                        ["nombre", "pos", "nfl", "dueno", "les", "est", "prob", "regreso", "nota"]]),
             "App_PrecisionJug": tabla(list(prec.columns), prec) if len(prec) else [],
-                 "App_Ajustes": AJ,
+            "App_Ajustes": AJ,
         }
         nombre = re.sub(r"[^a-z0-9]+", "_", norm(liga))
         with open(os.path.join(RAIZ, "data", f"modelo_{nombre}.json"), "w", encoding="utf-8") as f:
