@@ -616,9 +616,9 @@ def main():
             "generado": ahora.isoformat(timespec="minutes"), "semana": semana, "liga": liga,
             "fuente": "Modelo propio: nflverse + Sleeper + ESPN (sin FantasyPros)",
             "App_RankSemana": tabla(["Jugador", "Pos", "NFL", "Dueño", "Rival", "Dificultad", "Prob", "Proy",
-                                     "Rank pos", "PPG recientes", "Proy forma"],
+                                     "Rank pos", "PPG recientes", "Proy forma", "Reemplazo"],
                                     rs[["nombre", "pos", "nfl", "dueno", "rival_s", "dif", "prob", "proy",
-                                        "rank_sem", "ppg_rec", "proy_forma"]].round(2)),
+                                        "rank_sem", "ppg_rec", "proy_forma", "reemplazo_nota"]].round(2)),
             "App_RankROS": tabla(["Jugador", "Pos", "NFL", "Dueño", "ROS", "ROS por semana", "Playoffs",
                                   "Rank ROS pos", "Rank FP", "Cal ROS", "Cal playoffs", "Señal", "Regreso"],
                                  rr[["nombre", "pos", "nfl", "dueno", "ros"]].assign(
