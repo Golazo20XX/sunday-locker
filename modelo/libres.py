@@ -11,6 +11,7 @@ Las mejoras salen de la alineación óptima semana a semana con las proyecciones
 Las ofertas son una regla simple (parámetros abajo). Si algo falla, el archivo queda como estaba.
 """
 import json, os, re, sys
+from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modelo as m  # noqa: E402
@@ -102,7 +103,7 @@ def _trending():
     return _RADAR["t"]
 
 
-def radar(ros, nov, valor):
+def radar(ros, nov, valor, rk_j=None):
     """Filas de App_Radar: suplentes de titulares lesionados + los más agregados en Sleeper."""
     tr, filas, vistos = _trending(), [], set()
     por_eq = {}
@@ -118,6 +119,14 @@ def radar(ros, nov, valor):
         filas.append((puntaje, [j, r.get("Pos", ""), r.get("NFL", ""), r.get("Dueño", "Libre"),
                                 round(num((valor.get(j) or {}).get("Valor")), 1), round(num(r.get("ROS")), 1),
                                 fuente, noticia]))
+
+    # 0) reemplazos con datos (modelo: partidos sin el titular + depth chart) que siguen libres
+    for j, r in (rk_j or {}).items():
+        nota = str(r.get("Reemplazo") or "")
+        if not nota or j not in ros or r.get("Pos") not in ("RB", "WR", "TE"):
+            continue
+        fila(ros[j], "Reemplazo (modelo)", f"{nota}. Proyección esta semana: {num(r.get('Proy')):.1f} pts.",
+             200 + num(r.get("Proy")) if r.get("Dueño", "Libre") == "Libre" else 50 + num(r.get("Proy")))
 
     # 1) titulares lesionados → su mejor suplente sano
     for j, n in nov.items():
@@ -158,6 +167,13 @@ def radar(ros, nov, valor):
 
 
 def main():
+    ahora = datetime.now(timezone.utc)
+    try:
+        sl_a = sm.ids_sleeper()
+    except Exception as ex:
+        sl_a = {}
+        print(f"Libres: sin IDs de Sleeper ({ex}); no sé quién es titular")
+    ini_sem = {}
     for liga, lg in m.LIGAS.items():
         nombre = re.sub(r"[^a-z0-9]+", "_", m.norm(liga))
         ruta = os.path.join(m.RAIZ, "data", f"modelo_{nombre}.json")
@@ -179,9 +195,22 @@ def main():
             ros = {r["Jugador"]: r for r in sm.tabla_obj(out.get("App_RankROS"))}
             nov = {r["Jugador"]: r for r in sm.tabla_obj(out.get("App_Novedades"))}
             rk_j = {r["Jugador"]: r for r in rk}
+            if w not in ini_sem:
+                ini_sem[w] = sm.inicios(w)
+            ini = ini_sem[w]
+
+            def jugo(r):  # su partido de esta semana ya empezó (Sleeper lo bloquea)
+                nfl = str(r.get("NFL", ""))
+                h = ini.get(sm.EQ_NFL.get(nfl, nfl))
+                return bool(h and h <= ahora)
+            titulares = {sm.clave(x, sl_a) for r in rosters for x in (r.get("starters") or []) if x and x != "0"}
             for r in ps:
                 r["S"] = {s: r.get(f"S{s}") for s in semanas}
                 r["pos"] = r["Pos"]
+                r["lock"] = jugo(r)
+                r["tit"] = r.get("Clave") in titulares
+                if r["lock"] and not (r["tit"] and r.get("Dueño") != "Libre"):
+                    r["S"][w] = 0.0  # ya jugó en la banca o libre: esta semana ya no puede sumar
             libres_ps = sorted([r for r in ps if r.get("Dueño") == "Libre"],
                                key=lambda r: -num((ros.get(r["Jugador"]) or {}).get("ROS")))
             libres_rk = [r for r in rk if r.get("Dueño") == "Libre"]
@@ -199,7 +228,10 @@ def main():
                     yo = mios[0] if mios else None
                     yo_p = num(yo["S"].get(w)) if yo else 0.0
                     yo_n = yo["Jugador"] if yo else "—"
-                    cands = sorted([x for x in libres_rk if x["Pos"] == p and num(x.get("Proy")) > 0],
+                    if yo and yo.get("lock") and yo.get("tit"):
+                        vals[f"msg_{p.lower()}"] = f"{yo_n} ya jugó esta semana: no hay cambio posible en {p}."
+                        continue
+                    cands = sorted([x for x in libres_rk if x["Pos"] == p and num(x.get("Proy")) > 0 and not jugo(x)],
                                    key=lambda x: -num(x.get("Proy")))[:STREAM_TOP]
                     for c in cands:
                         mej = round(num(c["Proy"]) - yo_p, 2)
@@ -224,6 +256,8 @@ def main():
                 for c in libres_ps[:WAIV_CAND]:
                     mejor = None
                     for d in mio:
+                        if d.get("lock") and d.get("tit"):
+                            continue  # titular que ya jugó: no se puede soltar ni mover
                         nuevo = [x for x in mio if x is not d] + [c]
                         g = sum(pts(lineup(nuevo, slots, s)) for s in semanas) - tot0
                         if mejor is None or g > mejor[0]:
@@ -281,7 +315,8 @@ def main():
                         if not fl:
                             continue
                         mej = num(fl[0]["S"].get(s)) - act
-                        en_bye = [y["Jugador"] for y in mio if y["Pos"] == sl and num(y["S"].get(s)) == 0]
+                        en_bye = [y["Jugador"] for y in mio if y["Pos"] == sl and num(y["S"].get(s)) == 0
+                                  and not (s == w and y.get("lock"))]
                         if x and (mej < BYES_MIN or not en_bye):
                             continue  # solo avisa si el puesto queda vacío o tienes a alguien en bye/fuera
                         estado = "Puesto vacío" if not x else f"Mejora +{mej:.1f}"
@@ -315,7 +350,7 @@ def main():
                 + fut[:LIBRES_TOP]
             try:
                 valor = {r["Jugador"]: r for r in sm.tabla_obj(out.get("App_Valor"))}
-                rad = radar(ros, nov, valor)
+                rad = radar(ros, nov, valor, rk_j)
                 if rad:
                     out["App_Radar"] = [["Jugador", "Pos", "NFL", "Dueño", "Valor 2026", "ROS", "Fuente", "Noticia"]] + rad
             except Exception as ex:
