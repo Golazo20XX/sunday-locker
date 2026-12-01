@@ -59,6 +59,38 @@ def main():
             wins0 = np.array([num(s.get("wins")) + 0.5 * num(s.get("ties")) for s in st])
             loss0 = np.array([num(s.get("losses")) for s in st])
             pf0 = np.array([num(s.get("fpts")) + num(s.get("fpts_decimal")) / 100 for s in st])
+                      # Récord y PF desde los resultados de cada semana ya jugada (Sleeper tarda hasta el martes o
+            # miércoles en actualizar el récord del roster; los puntos de los partidos están al momento)
+            try:
+                w_r, l_r, t_r, pf_r, n_sem = np.zeros(T), np.zeros(T), np.zeros(T), np.zeros(T), 0
+                for s in range(1, min(w, ini_po)):
+                    mt = sm.json_url(f"sl_matchups_{lg}_{s}", sm.URL_MATCH.format(lg=lg, w=s)) or []
+                    if not any(num(x.get("points")) > 0 for x in mt):
+                        continue  # semana sin puntos (no jugada)
+                    n_sem += 1
+                    by = {}
+                    for x in mt:
+                        if x.get("roster_id") in idx:
+                            pf_r[idx[x["roster_id"]]] += num(x.get("points"))
+                            if x.get("matchup_id") is not None:
+                                by.setdefault(x["matchup_id"], []).append(x)
+                    for par in by.values():
+                        if len(par) != 2:
+                            continue
+                        a_, b_ = idx[par[0]["roster_id"]], idx[par[1]["roster_id"]]
+                        pa_, pb_ = num(par[0].get("points")), num(par[1].get("points"))
+                        if pa_ == pb_:
+                            t_r[a_] += 1
+                            t_r[b_] += 1
+                        else:
+                            g_, p_ = (a_, b_) if pa_ > pb_ else (b_, a_)
+                            w_r[g_] += 1
+                            l_r[p_] += 1
+                if n_sem and (w_r + l_r + t_r).sum() >= (wins0 + loss0).sum():
+                    wins0, loss0, pf0 = w_r + 0.5 * t_r, l_r, pf_r
+                    print(f"Simulación {liga}: récord armado con los resultados de {n_sem} semanas jugadas")
+            except Exception as ex:
+                print(f"Simulación {liga}: récord desde el roster de Sleeper ({ex})")
 
             semanas = list(range(w, m.ULT_SEM + 1))
             ps = sm.tabla_obj(out.get("App_ProySem"))
