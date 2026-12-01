@@ -39,9 +39,12 @@ function lvGames(wk,season){return jget('https://site.api.espn.com/apis/site/v2/
 function liveLoad(force){var lid=R.liga_id;if(!lid||LV.busy)return Promise.resolve();
  if(!force&&LV.t&&Date.now()-LV.t<(LV.any?LVCFG.fast:LVCFG.slow)-1000)return Promise.resolve();
  LV.busy=true;if(LV.lid!==lid){LV={lid:lid,wk:0,season:'',names:null,namesT:0,m:null,games:{},t:0,err:'',busy:true,any:false,started:false}}
- return jget(SLP+'state/nfl').then(function(st){LV.wk=Math.max(+(st.display_week||st.week)||0,+R.semana||0);LV.season=String(st.season||st.league_season||new Date().getFullYear());
-  var need=!LV.names||Date.now()-LV.namesT>600000;
-  return Promise.all([jget(SLP+'league/'+lid+'/matchups/'+LV.wk),need?Promise.all([jget(SLP+'league/'+lid+'/rosters'),jget(SLP+'league/'+lid+'/users')]):null,lvGames(LV.wk,LV.season).catch(function(){return LV.games})])})
+ var wk=0;
+ return jget(SLP+'state/nfl').then(function(st){wk=Math.max(+(st.display_week||st.week)||0,+R.semana||0);LV.season=String(st.season||st.league_season||new Date().getFullYear());
+  // si ya terminaron todos los partidos de esa semana, la semana en juego es la siguiente
+  return lvGames(wk,LV.season).then(function(g){var ks=Object.keys(g);if(wk<18&&ks.length&&ks.every(function(k){return g[k].state==='post'})){wk++;return lvGames(wk,LV.season)}return g}).catch(function(){LV.any=false;LV.started=false;return {}})})
+ .then(function(g){LV.wk=wk;window.SLWK=wk;var need=!LV.names||Date.now()-LV.namesT>600000;
+  return Promise.all([jget(SLP+'league/'+lid+'/matchups/'+wk),need?Promise.all([jget(SLP+'league/'+lid+'/rosters'),jget(SLP+'league/'+lid+'/users')]):null,g])})
  .then(function(r){LV.m=r[0];if(r[1]){var u={},nm={};r[1][1].forEach(function(x){u[x.user_id]=(x.metadata&&x.metadata.team_name)||x.display_name});r[1][0].forEach(function(x){nm[x.roster_id]=u[x.owner_id]||('Equipo '+x.roster_id)});LV.names=nm;LV.namesT=Date.now()}
   LV.games=r[2]||{};LV.t=Date.now();LV.err='';LV.busy=false;if(S.tab==='home'||(S.tab==='matchup'&&cur('mt','Resumen')==='En vivo'))render()})
  .catch(function(e){LV.busy=false;LV.err=e.message;if(S.tab==='matchup')render()})}
