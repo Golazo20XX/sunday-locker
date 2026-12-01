@@ -36,13 +36,13 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0032951,Laquon Treadwell,WR,IND,0.0
 13,00-0033077,Dak Prescott,QB,DAL,21.21
 13,00-0033090,Hunter Henry,TE,NE,5.85
-13,00-0033106,Jared Goff,QB,DET,23.57
+13,00-0033106,Jared Goff,QB,DET,23.56
 13,00-0033110,Tyler Higbee,TE,LA,0.0
 13,00-0033119,Jacoby Brissett,QB,BAL,0.0
 13,00-0033217,Mo Alie-Cox,TE,IND,0.0
 13,00-0033246,Johnny Mundt,TE,PHI,1.75
 13,00-0033280,Christian McCaffrey,RB,SF,18.5
-13,00-0033288,George Kittle,TE,SF,10.72
+13,00-0033288,George Kittle,TE,SF,10.71
 13,00-0033293,Aaron Jones,RB,MIN,11.94
 13,00-0033303,Harrison Butker,K,KC,6.67
 13,00-0033307,Kendrick Bourne,WR,ARI,0.0
@@ -58,13 +58,13 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0033699,Austin Ekeler,RB,WAS,7.75
 13,00-0033757,Robert Tonyan,TE,PIT,1.64
 13,00-0033787,Jake Elliott,K,PHI,7.48
-13,00-0033858,Jonnu Smith,TE,GB,4.36
+13,00-0033858,Jonnu Smith,TE,GB,4.33
 13,00-0033869,Mitchell Trubisky,QB,TEN,0.0
 13,00-0033873,Patrick Mahomes,QB,KC,19.27
 13,00-0033881,Evan Engram,TE,DEN,6.36
 13,00-0033885,David Njoku,TE,LAC,4.67
 13,00-0033891,Zay Jones,WR,ARI,3.41
-13,00-0033906,Alvin Kamara,RB,NO,7.17
+13,00-0033906,Alvin Kamara,RB,NO,7.23
 13,00-0033908,Cooper Kupp,WR,SEA,7.94
 13,00-0033921,Chris Godwin Jr.,WR,TB,6.56
 13,00-0033955,Jeremy McNichols,RB,WAS,0.0
@@ -115,7 +115,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0035537,Ty Johnson,RB,BUF,5.13
 13,00-0035631,Drew Sample,TE,CIN,3.59
 13,00-0035640,DK Metcalf,WR,PIT,8.42
-13,00-0035644,Noah Fant,TE,NO,6.17
+13,00-0035644,Noah Fant,TE,NO,6.22
 13,00-0035645,Gunner Olszewski,WR,NYG,0.0
 13,00-0035659,Terry McLaurin,WR,WAS,0.0
 13,00-0035676,A.J. Brown,WR,NE,0.0
@@ -140,7 +140,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0036232,Harrison Bryant,TE,IND,0.0
 13,00-0036244,Colby Parkinson,TE,LA,8.59
 13,00-0036252,Michael Pittman,WR,PIT,4.83
-13,00-0036264,Jordan Love,QB,GB,20.47
+13,00-0036264,Jordan Love,QB,GB,20.35
 13,00-0036271,Quez Watkins,WR,IND,0.0
 13,00-0036275,D'Andre Swift,RB,CHI,15.06
 13,00-0036290,Cole Kmet,TE,CHI,0.0
@@ -172,7 +172,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0036628,John Bates,TE,WAS,2.18
 13,00-0036630,Tylan Wallace,WR,CLE,4.6
 13,00-0036637,Noah Gray,TE,KC,5.24
-13,00-0036646,Simi Fehoko,WR,ARI,12.93
+13,00-0036646,Simi Fehoko,WR,ARI,12.94
 13,00-0036741,Jack Stoll,TE,LA,1.51
 13,00-0036754,Brock Wright,TE,DET,3.19
 13,00-0036755,Jaret Patterson,RB,DEN,4.88
@@ -195,10 +195,10 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0036945,Justin Fields,QB,KC,0.0
 13,00-0036959,Michael Bandy,WR,DEN,2.77
 13,00-0036963,Amon-Ra St. Brown,WR,DET,15.37
-13,00-0036970,Kyle Pitts,TE,ATL,11.23
+13,00-0036970,Kyle Pitts,TE,ATL,11.22
 13,00-0036971,Trevor Lawrence,QB,JAX,19.79
 13,00-0036972,Mac Jones,QB,SF,18.65
-13,00-0036973,Travis Etienne,RB,NO,10.66
+13,00-0036973,Travis Etienne,RB,NO,10.74
 13,00-0036980,Elijah Moore,WR,PHI,4.5
 13,00-0036988,Josh Palmer,WR,BUF,3.86
 13,00-0036997,Javonte Williams,RB,DAL,16.48
@@ -207,7 +207,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0037012,Trey Lance,QB,LAC,0.0
 13,00-0037085,Tyler Badie,RB,DEN,3.78
 13,00-0037086,Grant Calcaterra,TE,PHI,0.0
-13,00-0037091,Bo Melton,WR,GB,8.57
+13,00-0037091,Bo Melton,WR,GB,8.51
 13,00-0037093,Dareke Young,WR,LV,0.0
 13,00-0037112,Jake Tonges,TE,SF,0.0
 13,00-0037120,Tyler Goodson,RB,DAL,0.0
@@ -216,9 +216,9 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0037197,Isiah Pacheco,RB,DET,0.0
 13,00-0037224,Cameron Dicker,K,LAC,6.25
 13,00-0037228,Jaylen Warren,RB,PIT,10.01
-13,00-0037231,Kevin Austin Jr.,WR,NO,3.77
+13,00-0037231,Kevin Austin Jr.,WR,NO,3.8
 13,00-0037238,Drake London,WR,ATL,13.87
-13,00-0037239,Chris Olave,WR,NO,12.34
+13,00-0037239,Chris Olave,WR,NO,12.4
 13,00-0037240,Jameson Williams,WR,DET,12.51
 13,00-0037247,George Pickens,WR,DAL,14.25
 13,00-0037248,James Cook,RB,BUF,17.76
@@ -267,11 +267,11 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0037837,Calvin Austin III,WR,NYG,0.0
 13,00-0037838,Isaiah Likely,TE,NYG,7.27
 13,00-0037840,Kyren Williams,RB,LA,9.9
-13,00-0038040,Zamir White,RB,NO,1.34
+13,00-0038040,Zamir White,RB,NO,1.35
 13,00-0038041,Jake Ferguson,TE,DAL,0.0
 13,00-0038046,Charlie Kolar,TE,LAC,3.06
-13,00-0038090,Skyy Moore,WR,GB,1.41
-13,00-0038098,Pierre Strong,RB,GB,9.87
+13,00-0038090,Skyy Moore,WR,GB,1.4
+13,00-0038098,Pierre Strong,RB,GB,9.8
 13,00-0038102,Kenny Pickett,QB,CAR,0.0
 13,00-0038104,Tyquan Thornton,WR,KC,0.0
 13,00-0038115,Daniel Bellinger,TE,TEN,3.86
@@ -319,13 +319,13 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0038621,DeMario Douglas,WR,NE,6.52
 13,00-0038640,Jalen Brooks,WR,ARI,0.0
 13,00-0038679,Tyrell Shavers,WR,BUF,2.06
-13,00-0038685,Chris Brooks,RB,GB,4.69
+13,00-0038685,Chris Brooks,RB,GB,4.66
 13,00-0038705,Emari Demercado,RB,HOU,2.82
 13,00-0038710,Blake Whiteheart,TE,CLE,1.53
 13,00-0038720,Julian Hill,TE,NE,0.0
 13,00-0038728,Jared Wayne,WR,MIA,0.0
 13,00-0038738,Hunter Luepke,RB,DAL,0.84
-13,00-0038740,Jalen Cropper,WR,NO,4.78
+13,00-0038740,Jalen Cropper,WR,NO,4.82
 13,00-0038752,Jake Bobo,WR,SEA,0.0
 13,00-0038783,Nate Adkins,TE,DEN,3.92
 13,00-0038794,Jaleel McLaughlin,RB,LAC,4.02
@@ -344,9 +344,9 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0038953,Dylan Drummond,WR,ATL,1.98
 13,00-0038976,Marvin Mims Jr.,WR,DEN,4.06
 13,00-0038977,Tank Dell,WR,HOU,8.19
-13,00-0038979,Cedric Tillman,WR,NO,3.84
+13,00-0038979,Cedric Tillman,WR,NO,3.86
 13,00-0038994,Jordan Addison,WR,MIN,0.0
-13,00-0038996,Tucker Kraft,TE,GB,12.31
+13,00-0038996,Tucker Kraft,TE,GB,12.25
 13,00-0038997,Josh Downs,WR,KC,6.55
 13,00-0039021,Roschon Johnson,RB,CHI,0.0
 13,00-0039032,Tyjae Spears,RB,TEN,0.0
@@ -368,7 +368,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0039164,Anthony Richardson,QB,IND,0.0
 13,00-0039165,Zach Charbonnet,RB,SEA,14.87
 13,00-0039172,Jake Bates,K,DET,9.48
-13,00-0039229,Charlie Smyth,K,NO,5.98
+13,00-0039229,Charlie Smyth,K,NO,6.02
 13,00-0039299,George Holani,RB,SEA,0.0
 13,00-0039337,Malik Nabers,WR,NYG,11.65
 13,00-0039338,Brock Bowers,TE,LV,0.0
@@ -380,8 +380,8 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0039361,Bucky Irving,RB,TB,18.19
 13,00-0039364,Sione Vaki,RB,DET,3.86
 13,00-0039365,Jacob Cowing,WR,SF,1.98
-13,00-0039373,Audric Estime,RB,NO,6.45
-13,00-0039376,Spencer Rattler,QB,NO,7.05
+13,00-0039373,Audric Estime,RB,NO,6.49
+13,00-0039376,Spencer Rattler,QB,NO,7.1
 13,00-0039379,Jamari Thrash,WR,TEN,1.99
 13,00-0039384,Tyrone Tracy Jr.,RB,NYG,0.0
 13,00-0039391,Kimani Vidal,RB,LAC,4.42
@@ -392,13 +392,13 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0039407,Dylan Laube,RB,LV,0.0
 13,00-0039409,Cam Little,K,JAX,9.96
 13,00-0039410,Ryan Flournoy,WR,DAL,5.79
-13,00-0039424,Devaughn Vele,WR,NO,8.22
+13,00-0039424,Devaughn Vele,WR,NO,8.28
 13,00-0039451,Isaiah Williams,WR,NYJ,0.0
 13,00-0039458,Brenden Bates,TE,JAX,1.31
 13,00-0039471,Frank Gore Jr.,RB,BUF,8.0
 13,00-0039489,Hayden Rucci,TE,PHI,1.56
 13,00-0039491,Jalen Coker,WR,CAR,7.36
-13,00-0039518,Treyton Welch,TE,NO,1.05
+13,00-0039518,Treyton Welch,TE,NO,1.06
 13,00-0039530,Brevyn Spann-Ford,TE,DAL,3.74
 13,00-0039576,Spencer Shrader,K,IND,0.0
 13,00-0039577,Kedon Slovis,QB,ARI,13.8
@@ -421,7 +421,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0039793,AJ Barner,TE,SEA,9.01
 13,00-0039794,Braelon Allen,RB,NYJ,0.0
 13,00-0039798,Isaiah Davis,RB,NYJ,0.0
-13,00-0039811,MarShawn Lloyd,RB,GB,9.2
+13,00-0039811,MarShawn Lloyd,RB,GB,9.14
 13,00-0039814,Erick All,TE,CIN,0.0
 13,00-0039816,Anthony Gould,WR,IND,0.0
 13,00-0039847,Theo Johnson,TE,NYG,0.0
@@ -436,7 +436,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0039893,Brian Thomas Jr.,WR,JAX,5.97
 13,00-0039894,Xavier Worthy,WR,KC,6.16
 13,00-0039901,Keon Coleman,WR,BUF,6.4
-13,00-0039910,Jayden Daniels,QB,WAS,21.53
+13,00-0039910,Jayden Daniels,QB,WAS,21.52
 13,00-0039912,Ben Sinnott,TE,WAS,4.15
 13,00-0039915,Ladd McConkey,WR,LAC,7.96
 13,00-0039916,Ricky Pearsall,WR,SF,0.0
@@ -446,7 +446,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0039920,Malachi Corley,WR,CLE,0.7
 13,00-0039921,Trey Benson,RB,ARI,0.0
 13,00-0039923,J.J. McCarthy,QB,NYG,16.39
-13,00-0040009,Savion Williams,WR,GB,5.5
+13,00-0040009,Savion Williams,WR,GB,5.47
 13,00-0040014,Kyle McCord,QB,MIA,8.98
 13,00-0040024,Darius Cooper,WR,PHI,7.87
 13,00-0040074,Tyler Loop,K,BAL,0.0
@@ -461,7 +461,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0040131,Kyle Williams,WR,NE,3.59
 13,00-0040134,Pat Bryant,WR,DEN,7.51
 13,00-0040138,Jaylin Noel,WR,HOU,0.0
-13,00-0040142,Kaleb Johnson,RB,GB,5.4
+13,00-0040142,Kaleb Johnson,RB,GB,5.37
 13,00-0040154,Tai Felton,WR,MIN,6.72
 13,00-0040162,Dylan Sampson,RB,CLE,5.51
 13,00-0040164,Jaylin Lane,WR,WAS,0.0
@@ -492,7 +492,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0040298,Andrew Armstrong,WR,KC,1.65
 13,00-0040311,Theo Wease Jr.,WR,LAC,2.45
 13,00-0040331,Patrick Herbert,TE,LAC,3.9
-13,00-0040352,Coleman Owen,WR,GB,1.13
+13,00-0040352,Coleman Owen,WR,GB,1.12
 13,00-0040363,Keleki Latu,TE,BUF,1.51
 13,00-0040390,Jackson Meeks,TE,DET,5.76
 13,00-0040394,Anthony Tyus III,RB,CAR,0.46
@@ -516,7 +516,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0040586,Jaydon Blue,RB,PHI,0.91
 13,00-0040590,Konata Mumpfield,WR,LA,6.26
 13,00-0040597,Brennan Presley,WR,LA,4.47
-13,00-0040598,Mark Redman,TE,GB,3.66
+13,00-0040598,Mark Redman,TE,GB,3.63
 13,00-0040618,Max Hurleman,WR,PIT,4.12
 13,00-0040621,Montorie Foster Jr,WR,SEA,6.81
 13,00-0040644,Trevor Etienne,RB,CAR,1.76
@@ -524,7 +524,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0040648,Tory Horton,WR,SEA,8.72
 13,00-0040663,Harold Fannin Jr.,TE,CLE,9.37
 13,00-0040666,Omarion Hampton,RB,LAC,11.23
-13,00-0040667,Matthew Golden,WR,GB,12.21
+13,00-0040667,Matthew Golden,WR,GB,12.16
 13,00-0040668,Shedeur Sanders,QB,CLE,10.0
 13,00-0040669,Isaac TeSlaa,WR,DET,5.3
 13,00-0040676,Cam Ward,QB,TEN,19.54
@@ -537,7 +537,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0040729,Jack Bech,WR,LV,0.0
 13,00-0040730,RJ Harvey,RB,DEN,0.0
 13,00-0040734,TreVeyon Henderson,RB,NE,0.0
-13,00-0040735,Luther Burden III,WR,CHI,11.73
+13,00-0040735,Luther Burden III,WR,CHI,11.74
 13,00-0040736,Mason Taylor,TE,NYJ,0.0
 13,00-0040737,Terrance Ferguson,TE,LA,0.0
 13,00-0040739,Elijah Arroyo,TE,SEA,0.0
@@ -554,33 +554,33 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,00-0040887,Josh Cuevas,TE,BAL,0.0
 13,00-0040890,Cyrus Allen,WR,KC,5.19
 13,00-0040894,Malik Benson,WR,LV,0.0
-13,00-0040899,Trey Smack,K,GB,7.98
+13,00-0040899,Trey Smack,K,GB,7.93
 13,00-0040930,Camden Brown,WR,DAL,1.62
 13,00-0040934,Jordan Hudson,WR,DAL,4.87
-13,00-0040948,J. Michael Sturdivant,WR,GB,4.25
+13,00-0040948,J. Michael Sturdivant,WR,GB,4.22
 13,00-0040959,Jaydn Ott,RB,KC,1.37
 13,00-0040967,Jacob De Jesus,WR,SEA,6.81
 13,00-0040981,Joe Fagnano,QB,BAL,0.0
 13,00-0041013,Emmett Johnson,RB,KC,20.55
 13,00-0041027,Jeremiyah Love,RB,ARI,0.0
-13,00-0041029,Jordyn Tyson,WR,NO,8.88
+13,00-0041029,Jordyn Tyson,WR,NO,8.95
 13,00-0041032,Kenyon Sadiq,TE,NYJ,0.0
 13,00-0041037,Denzel Boston,WR,CLE,0.0
 13,00-0041040,Antonio Williams,WR,WAS,9.54
-13,00-0041041,Oscar Delp,TE,NO,1.85
+13,00-0041041,Oscar Delp,TE,NO,1.87
 13,00-0041042,Malachi Fields,WR,NYG,8.12
 13,00-0041044,Zachariah Branch,WR,ATL,0.0
 13,00-0041048,Ted Hurst III,WR,TB,5.6
 13,00-0041051,Zavion Thomas,WR,CHI,3.67
 13,00-0041052,Kaelon Black,RB,SF,5.23
 13,00-0041056,Cade Klubnik,QB,NYJ,0.0
-13,00-0041067,Bryce Lance,WR,NO,2.55
+13,00-0041067,Bryce Lance,WR,NO,2.57
 13,00-0041069,Colbie Young,WR,CIN,3.99
 13,00-0041070,Reggie Virgil,WR,ARI,5.22
 13,00-0041084,Tanner Koziol,TE,JAX,1.68
 13,00-0041094,Bauer Sharp,TE,TB,2.09
 13,00-0041096,Kaytron Allen,RB,MIA,1.12
-13,00-0041099,Barion Brown,WR,NO,3.22
+13,00-0041099,Barion Brown,WR,NO,3.24
 13,00-0041100,Josh Cameron,WR,JAX,11.4
 13,00-0041104,Demond Claiborne,RB,MIN,0.0
 13,00-0041106,C.J. Williams,WR,JAX,5.98
@@ -640,7 +640,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,DAL DST,DAL DST,DST,DAL,2.48
 13,DEN DST,DEN DST,DST,DEN,9.42
 13,DET DST,DET DST,DST,DET,5.13
-13,GB DST,GB DST,DST,GB,7.05
+13,GB DST,GB DST,DST,GB,7.0
 13,HOU DST,HOU DST,DST,HOU,5.93
 13,IND DST,IND DST,DST,IND,0.0
 13,JAX DST,JAX DST,DST,JAX,5.38
@@ -651,7 +651,7 @@ Semana,Clave,Jugador,Pos,NFL,Proy
 13,MIA DST,MIA DST,DST,MIA,3.4
 13,MIN DST,MIN DST,DST,MIN,9.7
 13,NE DST,NE DST,DST,NE,4.1
-13,NO DST,NO DST,DST,NO,3.75
+13,NO DST,NO DST,DST,NO,3.78
 13,NYG DST,NYG DST,DST,NYG,3.78
 13,NYJ DST,NYJ DST,DST,NYJ,0.0
 13,PHI DST,PHI DST,DST,PHI,5.44
