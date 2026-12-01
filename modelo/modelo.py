@@ -509,6 +509,12 @@ def main():
     espn = bajar("espn_inj", "json"); [p.update(team="LA") for p in slp.values() if p.get("team") == "LAR"]
     if games is None or st26 is None or st25 is None:
         sys.exit("Faltan datos esenciales de nflverse: no actualizo para no dejar la app con datos malos.")
+            # Si ya se jugaron todos los partidos de la semana de Sleeper, se proyecta la siguiente
+    if not os.environ.get("SEMANA") and semana < ULT_SEM:
+        gw = games[(games["season"] == TEMPORADA) & (games["game_type"] == "REG") & (games["week"] == semana)]
+        if len(gw) and gw["home_score"].notna().all():
+            semana += 1
+            print(f"La semana {semana - 1} ya terminó: proyecto la semana {semana}")     
 
     pos_de = dict(zip(st25["player_id"], st25["position"]))
     tasas = tasas_uso(pbp25, pos_de)
