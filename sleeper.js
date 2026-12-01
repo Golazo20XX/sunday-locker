@@ -48,7 +48,7 @@ function slApply(){if(!SL.ros||SL.lid!==R.liga_id||!D)return;var key=slKey();if(
   var b=ix.byName[nm];if(!b){var alt=ix.byNorm[slNorm(nm)];if(alt&&ix.byName[alt]){if(typeof FOTO!=='undefined'&&FOTO[nm]&&!FOTO[alt])FOTO[alt]=FOTO[nm];nm=alt;b=ix.byName[alt]}}b=b||{};return {id:id,nm:nm,pos:b.pos||(p&&p[1])||'',nfl:b.nfl||(p&&p[2])||'',inj:p?p[3]:'',body:p?p[4]:'',proy:typeof b.proy==='number'?b.proy:null}};
  var own={},by={},I={};
  SL.ros.forEach(function(r){var tn=SL.names[r.roster_id];by[tn]=r;(r.players||[]).forEach(function(id){var x=info(id);I[String(id)]=x;own[x.nm]=tn})});
- var pw=null,wk=+SL.wk||0;if(wk&&wk!==+R.semana){pw={};(D.datos.App_ProySem||[]).forEach(function(r){var v=r['S'+wk];if(r.Jugador)pw[r.Jugador]=typeof v==='number'?v:0})}
+ var pw=null,wk=Math.max(+SL.wk||0,+window.SLWK||0,+R.semana||0);if(wk>+R.semana&&(D.datos.App_ProySem||[]).some(function(r){return typeof r['S'+wk]==='number'})){pw={};(D.datos.App_ProySem||[]).forEach(function(r){var v=r['S'+wk];if(r.Jugador)pw[r.Jugador]=typeof v==='number'?v:0})}
  if(pw)Object.keys(I).forEach(function(k){var x=I[k];x.proy=pw[x.nm]!=null?pw[x.nm]:null});
  SL.I=I;SL.own=own;
  // 1) dueño actual en las tablas del Excel
@@ -70,7 +70,7 @@ function slApply(){if(!SL.ros||SL.lid!==R.liga_id||!D)return;var key=slKey();if(
  var me=team(my);
  var conP=me.pl.filter(function(p){return !p.sin}).length;if(me.pl.length&&conP<0.6*me.pl.length)return; // tu plantel aún no cruza con el modelo (cambio de liga a medias): espera
  SL.applied=key;SL.me=me;
- var rvName=X.rival;if(LV.m&&LV.lid===R.liga_id&&LV.wk===SL.wk){var mm=LV.m.filter(function(m){return m.roster_id===my.roster_id})[0];if(mm){var o=LV.m.filter(function(m){return m.matchup_id===mm.matchup_id&&m.roster_id!==my.roster_id})[0];if(o&&SL.names[o.roster_id])rvName=SL.names[o.roster_id]}}
+ var rvName=X.rival;if(LV.m&&LV.lid===R.liga_id&&+LV.wk===wk){var mm=LV.m.filter(function(m){return m.roster_id===my.roster_id})[0];if(mm){var o=LV.m.filter(function(m){return m.matchup_id===mm.matchup_id&&m.roster_id!==my.roster_id})[0];if(o&&SL.names[o.roster_id])rvName=SL.names[o.roster_id]}}
  var rv=by[rvName]?team(by[rvName]):null;SL.rv=rv;SL.rvName=rvName;
  R.proy_yo_sleeper=me.curT;R.proy_yo_optima=me.opt.t;R.ganancia_alineacion=me.opt.t-me.curT;
  var inn=me.opt.names.filter(function(x){return !me.cur.some(function(p){return p.Jugador===x})}),out=me.cur.filter(function(p){return me.opt.names.indexOf(p.Jugador)<0}).map(function(p){return p.Jugador});
