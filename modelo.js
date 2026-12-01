@@ -5,7 +5,7 @@ function vivoOk(w){return typeof LV!=='undefined'&&LV.m&&LV.lid===R.liga_id&&typ
 function pr2(a,b){var sd=Math.sqrt((a.var||0)+(b.var||0)),d=a.live-b.live;return sd<0.01?(d>0?1:d<0?0:0.5):phi(d/sd)}
 function nom(m,names){return (names&&names[m.roster_id])||(LV.names&&LV.names[m.roster_id])||('Equipo '+m.roster_id)}
 /* 3) proyección y probabilidad en vivo en Inicio y en Mi partido */
-function syncR(){try{if(!R||!LV||!LV.m||LV.lid!==R.liga_id||!LV.started)return;var mine=lvPairs().filter(function(x){return x.me})[0];if(!mine)return;
+function syncR(){try{if(!R||!LV||!LV.m||LV.lid!==R.liga_id||!LV.started||+LV.wk<+R.semana)return;var mine=lvPairs().filter(function(x){return x.me})[0];if(!mine)return;
  if(R._pre==null)R._pre={y:R.proy_yo_sleeper,r:R.proy_rival_sleeper,p:R.prob_ganar};R.proy_yo_sleeper=mine.a.live;R.proy_rival_sleeper=mine.b.live;R.prob_ganar=mine.p;R.rival=mine.b.name}catch(e){}}
 if(hay('render')){var _r=render;window.render=function(){try{if(S.tab==='matchup'&&S.sub.mt==='En vivo'){S.sub.mt='Resumen';S.sub.pt='Mi partido';if(typeof WK!=='undefined')WK.sel=null}}catch(e){}syncR();return _r.apply(this,arguments)}}
 if(hay('liveLoad')){var _ll=liveLoad;window.liveLoad=function(){var t0=LV.t,l0=LV.lid,q=_ll.apply(this,arguments);try{q&&q.then&&q.then(function(){if((LV.t!==t0||LV.lid!==l0)&&S.tab==='matchup'&&typeof pmRerender==='function')pmRerender()})}catch(e){}return q}}
