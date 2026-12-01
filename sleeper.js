@@ -50,6 +50,7 @@ function slApply(){if(!SL.ros||SL.lid!==R.liga_id||!D)return;var key=slKey();if(
  SL.ros.forEach(function(r){var tn=SL.names[r.roster_id];by[tn]=r;(r.players||[]).forEach(function(id){var x=info(id);I[String(id)]=x;own[x.nm]=tn})});
  var pw=null,wk=Math.max(+SL.wk||0,+window.SLWK||0,+R.semana||0);if(wk>+R.semana&&(D.datos.App_ProySem||[]).some(function(r){return typeof r['S'+wk]==='number'})){pw={};(D.datos.App_ProySem||[]).forEach(function(r){var v=r['S'+wk];if(r.Jugador)pw[r.Jugador]=typeof v==='number'?v:0})}
  if(pw)Object.keys(I).forEach(function(k){var x=I[k];x.proy=pw[x.nm]!=null?pw[x.nm]:null});
+  if(+SL.wk<Math.max(+R.semana||0,+window.SLWK||0))Object.keys(I).forEach(function(k){var x=I[k];if(/^(out|doubtful|questionable)/i.test(x.inj||'')){x.inj='';x.body=''}});                  
  SL.I=I;SL.own=own;
  // 1) dueño actual en las tablas del Excel
  ['App_RankSemana','App_RankROS','App_Libres','App_Streaming','App_Radar','App_Waivers','App_Comprar','App_Riesgo','App_Novedades'].forEach(function(k){(D.datos[k]||[]).forEach(function(row){var nm=row.Jugador||row.Tomar;if(!nm)return;var now=own[nm]||'Libre';
