@@ -246,7 +246,7 @@ def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None, nfl=
                     continue
                 det = i.get("details", {}) or {}
                 st = str(i.get("status") or (det.get("fantasyStatus") or {}).get("description") or "")
-                txt = " ".join(str(i.get(k, "")) for k in ["shortComment", "longComment"]).lower()
+                t0 = " ".join(str(i.get(k) or "") for k in ["shortComment", "longComment"]).strip()                 txt = t0.lower()
                 try:
                     f = pd.Timestamp(i.get("date"))
                     f = f.tz_localize("UTC") if f.tzinfo is None else f.tz_convert("UTC")
@@ -265,7 +265,7 @@ def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None, nfl=
                     pr = 0.0
                     if reg is None and re.search(r"surgery|surgical|underwent", txt):
                         reg = semana + 4
-                esp[nm] = dict(st=st, pr=pr, reg=reg, fecha=f, txt=txt)
+                nota_e = (f"ESPN {f:%d-%m}: " if f is not None else "ESPN: ") + t0 if t0 else ""                 esp[nm] = dict(st=st, pr=pr, reg=reg, fecha=f, txt=txt, nota=nota_e[:700])
     except Exception as e:
         print(f"AVISO: no pude leer las lesiones de ESPN ({e}); uso solo Sleeper")
     hay_espn = len(esp) > 50  # el reporte de ESPN cargó completo
@@ -303,7 +303,7 @@ def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None, nfl=
             reg = semana + 4 if st in ("IR", "PUP") and pr == 0 else (semana + 1 if pr == 0 else 0)
         out[(nm, p["team"])] = dict(prob=pr, regreso=int(reg) if pr < 0.5 else 0,
                                     estado=fuente + (f" ({cuerpo})" if cuerpo else ""),
-                                    lesion=cuerpo, nota=p.get("injury_notes") or (e["txt"][:160] if e else ""))
+                                    lesion=cuerpo, nota=(e["nota"] if reciente else (p.get("injury_notes") or (e["nota"] if e else ""))))
     # jugadores que solo ESPN reporta (Sleeper todavía sin estado)
     for nm, e in esp.items():
         tm = equipo_de.get(nm)
@@ -313,7 +313,7 @@ def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None, nfl=
             continue
         reg = e["reg"] if e["reg"] is not None else (semana + 1 if e["pr"] == 0 else 0)
         out[(nm, tm)] = dict(prob=e["pr"], regreso=int(reg) if e["pr"] < 0.5 else 0,
-                             estado=f"ESPN: {e['st']} ({e['fecha']:%d-%m})", lesion="", nota=e["txt"][:160])
+                             estado=f"ESPN: {e['st']} ({e['fecha']:%d-%m})", lesion="", nota=e["nota"])
         cambios.append(f"{nm} ({tm}): solo en ESPN, {e['st']} → prob {e['pr']:.0%}")
     print(f"Lesiones: {len(out)} jugadores con estado ({len(esp)} en el reporte de ESPN)")
     for c in cambios[:40]:
@@ -366,7 +366,26 @@ def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None, nfl=
         else:
             print("Lesiones NFL oficial: sin reporte (nflverse no lo tiene todavía); uso Sleeper y ESPN")
     except Exception as e:
-        print(f"AVISO: no pude leer el reporte oficial de la NFL ({e}); uso Sleeper y ESPN")         
+        print(f"AVISO: no pude leer el reporte oficial de la NFL ({e}); uso Sleeper y ESPN")
+       # 4) Regreso coherente: si no juega esta semana, no puede "volver" esta misma semana.
+    #    Si la nota habla de semanas ("4-6 weeks") se usa el plazo más largo; con cirugía, mínimo 4 semanas;
+    #    "season-ending" / "rest of the season" = no vuelve.
+    for k, v in out.items():
+        if v.get("prob", 1) >= 0.5:
+            continue
+        t = str(v.get("nota") or "").lower()
+        minimo = semana + 1
+        m = re.search(r"(\d+)\s*(?:-|to|a)\s*(\d+)\s*weeks?", t) or re.search(r"(\d+)()\s*weeks?", t)
+        if m and "day-to-day" not in t:
+            minimo = max(minimo, semana + int(m.group(2) or m.group(1)))
+        elif re.search(r"surgery|surgical|underwent", t):
+            minimo = max(minimo, semana + 4)
+        if re.search(r"season-ending|rest of the season|out for the season|remainder of the season", t):
+            minimo = ULT_SEM + 1
+        minimo = min(minimo, ULT_SEM + 1)
+        reg = int(v.get("regreso") or 0)
+        if reg < minimo:
+            v["regreso"] = minimo          
     # Ajustes manuales opcionales (ajustes.csv en la raíz del repo): Jugador,Equipo,Prob,Regreso,Ajuste,Nota
     ruta = os.path.join(RAIZ, "ajustes.csv")
     if os.path.exists(ruta):
