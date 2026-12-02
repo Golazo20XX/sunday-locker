@@ -219,6 +219,12 @@ def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None, nfl=
     if ahora.tzinfo is None:
         ahora = ahora.tz_localize("UTC")
 
+    def fin_ult(tm):
+        """Fin (inicio + 4 h) del último partido ya empezado de ese equipo; los reportes de antes hablan
+        de ese partido (ej. 'ruled out for the rest of Sunday's game'), no del próximo."""
+        x = cal[(cal["nfl"] == tm) & (cal["inicio"] <= ahora)]["inicio"]
+        return pd.Timestamp(x.max()).tz_convert("UTC") + pd.Timedelta(hours=4) if len(x) else pd.Timestamp(0, tz="UTC")
+
     def semana_de(fecha):
         fut = cal[cal["inicio"] >= fecha]["week"]
         return int(fut.min()) if len(fut) else ULT_SEM + 1
@@ -261,13 +267,15 @@ def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None, nfl=
                 elif det.get("returnDate"):
                     reg = semana_de(datetime.fromisoformat(str(det["returnDate"])[:10]).replace(tzinfo=timezone.utc))
                 pr = prob_espn(st, txt)
-                if re.search(r"underwent|surgery|surgical|will miss|ruled out|placed on (injured )?reserve", txt) and \
+                en_juego = bool(re.search(r"(rest|remainder) of (the |sunday's |monday's |thursday's |saturday's |today's |the week \d+ )?(game|contest)|did not return|won't return|will not return|in-game", txt))
+                larga = bool(re.search(r"underwent|undergo|surgery|surgical|injured reserve|placed on (injured )?reserve|\d+\s*(?:-|to)?\s*\d*\s*weeks?|few weeks|season-ending|rest of the season", txt))
+                if (larga or (re.search(r"will miss|ruled out", txt) and not en_juego)) and \
                         not re.search(r"expected to play|will play|cleared|return(ed)? to practice|activated", txt):
                     pr = 0.0
                     if reg is None and re.search(r"surgery|surgical|underwent", txt):
                         reg = semana + 4
                 nota_e = (f"ESPN {f:%d-%m}: " if f is not None else "ESPN: ") + t0 if t0 else ""
-                esp[nm] = dict(st=st, pr=pr, reg=reg, fecha=f, txt=txt, nota=nota_e[:700])
+                esp[nm] = dict(st=st, pr=pr, reg=reg, fecha=f, txt=txt, nota=nota_e[:3000], larga=larga)
     except Exception as e:
         print(f"AVISO: no pude leer las lesiones de ESPN ({e}); uso solo Sleeper")
     hay_espn = len(esp) > 50  # el reporte de ESPN cargó completo
@@ -282,6 +290,7 @@ def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None, nfl=
         st = p.get("injury_status")
         e = esp.get(nm)
         reciente = bool(e and e["pr"] is not None and e["fecha"] is not None
+                        and (e["larga"] or e["fecha"] >= fin_ult(p["team"]))
                         and (ahora - e["fecha"]).days <= ESPN_DIAS)
         if not st and not reciente:
             continue
@@ -305,13 +314,13 @@ def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None, nfl=
             reg = semana + 4 if st in ("IR", "PUP") and pr == 0 else (semana + 1 if pr == 0 else 0)
         out[(nm, p["team"])] = dict(prob=pr, regreso=int(reg) if pr < 0.5 else 0,
                                     estado=fuente + (f" ({cuerpo})" if cuerpo else ""),
-                                    lesion=cuerpo, nota=(e["nota"] if reciente else (p.get("injury_notes") or (e["nota"] if e else ""))))
+                                    lesion=cuerpo, nota=(e["nota"] if reciente else (p.get("injury_notes") or (("Nota anterior a su último partido · " + e["nota"]) if e and e["nota"] else ""))))
     # jugadores que solo ESPN reporta (Sleeper todavía sin estado)
     for nm, e in esp.items():
         tm = equipo_de.get(nm)
         if not tm or (nm, tm) in out or e["pr"] is None or e["pr"] >= 1:
             continue
-        if e["fecha"] is None or (ahora - e["fecha"]).days > ESPN_DIAS:
+        if e["fecha"] is None or (ahora - e["fecha"]).days > ESPN_DIAS or not (e["larga"] or e["fecha"] >= fin_ult(tm)):
             continue
         reg = e["reg"] if e["reg"] is not None else (semana + 1 if e["pr"] == 0 else 0)
         out[(nm, tm)] = dict(prob=e["pr"], regreso=int(reg) if e["pr"] < 0.5 else 0,
