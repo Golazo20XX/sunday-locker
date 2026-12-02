@@ -53,6 +53,7 @@ URL = dict(
     sl_rosters="https://api.sleeper.app/v1/league/{lg}/rosters",
     sl_users="https://api.sleeper.app/v1/league/{lg}/users",
     espn_inj="https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries",
+        nfl_inj=NV + "/injuries/injuries_{y}.csv",     
 )
 PBP_COLS = ["season_type", "week", "play_type", "rusher_player_id", "receiver_player_id", "yardline_100",
             "rushing_yards", "receiving_yards", "rush_touchdown", "pass_touchdown", "complete_pass",
@@ -206,7 +207,7 @@ def calendario(games, y):
 
 
 # ---------------------------------------------------------------- LESIONES
-def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None):
+def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None, nfl=None):
     """prob de jugar esta semana y semana de regreso por (nombre normalizado, equipo).
     Junta Sleeper y ESPN. Sleeper no dice cuándo puso el estado, ESPN sí: si ESPN tiene un reporte
     de los últimos ESPN_DIAS días, manda ESPN (ej. pasó de Out a Questionable, o se operó y Sleeper
@@ -317,6 +318,55 @@ def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None):
     print(f"Lesiones: {len(out)} jugadores con estado ({len(esp)} en el reporte de ESPN)")
     for c in cambios[:40]:
         print("  " + c)
+        # 3) Reporte oficial de lesiones de la NFL (nflverse): estado del partido y práctica de la semana.
+    #    Es la fuente oficial, así que manda sobre Sleeper y ESPN en la semana actual (ajustes.csv sigue encima).
+    try:
+        if nfl is not None and len(nfl):
+            r = nfl[(nfl["season"] == TEMPORADA) & (nfl["week"] == semana)]
+            if "game_type" in r.columns:
+                r = r[r["game_type"] == "REG"]
+            if "date_modified" in r.columns:
+                r = r.sort_values("date_modified")
+            txt = lambda v: str(v).strip() if pd.notna(v) else ""
+            n_nfl, cambios_nfl = 0, []
+            for _, x in r.iterrows():
+                nm = norm(txt(x.get("full_name")) or f"{txt(x.get('first_name'))} {txt(x.get('last_name'))}")
+                tm = txt(x.get("team"))
+                tm = {"LAR": "LA", "JAC": "JAX", "WSH": "WAS"}.get(tm, tm)
+                if not nm or not tm:
+                    continue
+                gs = txt(x.get("report_status"))
+                ps = txt(x.get("practice_status")).lower()
+                practica = ("completa" if "full" in ps else "limitada" if "limited" in ps
+                            else "no practicó" if ("did not" in ps or "dnp" in ps) else "")
+                k = (nm, tm)
+                base = out.get(k, dict(prob=1, regreso=0, estado="", lesion="", nota=""))
+                prev = base.get("prob", 1)
+                if gs in ("Out", "Doubtful", "Questionable"):
+                    q = {"completa": 0.9, "limitada": 0.8, "no practicó": 0.5}.get(practica, 0.75)
+                    pr = {"Out": 0.0, "Doubtful": 0.15, "Questionable": q}[gs]
+                    fuente = f"NFL oficial: {gs}" + (f", práctica {practica}" if practica else "")
+                elif practica:
+                    pr = {"completa": 0.95, "limitada": 0.75, "no practicó": min(prev, 0.6)}[practica]
+                    fuente = f"NFL: práctica {practica}"
+                else:
+                    continue
+                les_t = txt(x.get("report_primary_injury")) or txt(x.get("practice_primary_injury"))
+                if abs(prev - pr) >= 0.3:
+                    cambios_nfl.append(f"{txt(x.get('full_name'))} ({tm}): {prev:.0%} → {pr:.0%} por {fuente}")
+                base["prob"] = pr
+                base["estado"] = fuente + (f" ({les_t})" if les_t else "") + (f" · antes {base['estado']}" if base["estado"] else "")
+                base["lesion"] = base.get("lesion") or les_t
+                base["regreso"] = 0 if pr >= 0.5 else (base.get("regreso") or semana + 1)
+                out[k] = base
+                n_nfl += 1
+            print(f"Lesiones NFL oficial: {n_nfl} jugadores en el reporte de la semana {semana}")
+            for c in cambios_nfl[:40]:
+                print("  " + c)
+        else:
+            print("Lesiones NFL oficial: sin reporte (nflverse no lo tiene todavía); uso Sleeper y ESPN")
+    except Exception as e:
+        print(f"AVISO: no pude leer el reporte oficial de la NFL ({e}); uso Sleeper y ESPN")         
     # Ajustes manuales opcionales (ajustes.csv en la raíz del repo): Jugador,Equipo,Prob,Regreso,Ajuste,Nota
     ruta = os.path.join(RAIZ, "ajustes.csv")
     if os.path.exists(ruta):
@@ -639,7 +689,7 @@ def main():
 
     cal = calendario(games, TEMPORADA)
     fac = factores_rival(pg26, pg25)
-    les = estado_lesiones(slp, espn, cal, semana, nueva, ahora)
+    les = estado_lesiones(slp, espn, cal, semana, nueva, ahora, bajar("nfl_inj", y=TEMPORADA))
     import reemplazos; df, proy, det = proyectar(df, cal, fac, les, semana, ahora, lambda d: reemplazos.Reemplazos(d, pg26, slp, gsis_a_sl, tasas)); import mezcla; proy = mezcla.aplicar(df, proy, semana, cal, ahora, sl_a_gsis, PTS, TEMPORADA); import kdst; proy = kdst.aplicar(df, proy, semana, cal, ahora, pg26); import clima; proy0 = proy; proy, AJ = clima.aplicar(df, proy, games, cal, semana, slp); clima.guardar(df, proy0, proy, semana, cal, ahora); clima.medir(pg26)
 
     # Puntos ROS: semanas restantes (la actual solo si su partido no empezó)
