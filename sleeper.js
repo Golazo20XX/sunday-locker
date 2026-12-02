@@ -24,7 +24,7 @@ function slLoad(force){var lid=R.liga_id;if(!lid||SL.busy)return Promise.resolve
  .catch(function(e){SL.busy=false;SL.err=e.message;if(SL.manual){SL.manual=false;slToast('⚠ No se pudo leer Sleeper: '+e.message)}render()})}
 function slRefresh(){SL.manual=true;slLoad(true);if(typeof liveLoad==='function')liveLoad(true)}
 function slToast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:14px;right:14px;bottom:90px;z-index:60;background:#1d2b16;border:1px solid #3d5a22;color:#C8F36A;padding:12px;border-radius:12px;font-size:13px';document.body.appendChild(d);setTimeout(function(){d.remove()},3500)}
-function slAdj(x){var s=String(x.inj||'').toLowerCase();var f=/^(out|ir|pup|sus|na|dnr|cov)/.test(s)?0:s==='doubtful'?0.3:1;return (x.proy||0)*f}
+function slAdj(x){return x.proy||0}
 // Candado: el partido de su equipo ya empezó (ESPN). Sleeper no deja moverlo: titular que jugó se queda, suplente que jugó no entra.
 function slLock(t){var G=window.LVG||{},g=G[nfl(t)];if(!g)return false;return g.state!=='pre'||(g.start&&Date.now()>=g.start)}
 function slLineup(pl,starters,slots){var fx={FLEX:['RB','WR','TE'],WRRB_FLEX:['RB','WR'],REC_FLEX:['WR','TE'],SUPER_FLEX:['QB','RB','WR','TE'],SFLEX:['QB','RB','WR','TE']};
