@@ -206,41 +206,117 @@ def calendario(games, y):
 
 
 # ---------------------------------------------------------------- LESIONES
-def estado_lesiones(sl_players, espn, cal, semana, nueva=False):
-    """prob de jugar esta semana y semana de regreso por (nombre normalizado, equipo)."""
+def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None):
+    """prob de jugar esta semana y semana de regreso por (nombre normalizado, equipo).
+    Junta Sleeper y ESPN. Sleeper no dice cuándo puso el estado, ESPN sí: si ESPN tiene un reporte
+    de los últimos ESPN_DIAS días, manda ESPN (ej. pasó de Out a Questionable, o se operó y Sleeper
+    todavía no lo marca). Si ESPN ya no lo lista, el Out/Doubtful/Questionable de Sleeper se toma
+    como viejo y se suaviza. Los cambios se imprimen en el registro."""
+    ESPN_DIAS = 8
     prob = {"Out": 0, "IR": 0, "PUP": 0, "Sus": 0, "NA": 0, "DNR": 0, "Doubtful": 0.15, "Questionable": 0.8}
-    regreso_espn = {}
+    ahora = pd.Timestamp(ahora or datetime.now(timezone.utc))
+    if ahora.tzinfo is None:
+        ahora = ahora.tz_localize("UTC")
+
+    def semana_de(fecha):
+        fut = cal[cal["inicio"] >= fecha]["week"]
+        return int(fut.min()) if len(fut) else ULT_SEM + 1
+
+    def prob_espn(st, txt):
+        s = st.lower()
+        if "injured reserve" in s or "physically unable" in s or "suspen" in s or s.startswith("out"):
+            return 0.0
+        if "doubtful" in s:
+            return 0.15
+        if "questionable" in s or "day-to-day" in s:
+            return 0.8
+        if "active" in s or "probable" in s:
+            return 1.0
+        return None
+
+    # 1) ESPN: el reporte más reciente de cada jugador
+    esp = {}
     try:
         for t in (espn or {}).get("injuries", []):
             for i in t.get("injuries", []):
-                a = i.get("athlete", {})
+                a = i.get("athlete", {}) or {}
+                nm = norm(a.get("displayName", ""))
+                if not nm:
+                    continue
                 det = i.get("details", {}) or {}
-                txt = " ".join(str(i.get(k, "")) for k in ["shortComment", "longComment", "status"]).lower()
-                rd = det.get("returnDate")
+                st = str(i.get("status") or (det.get("fantasyStatus") or {}).get("description") or "")
+                txt = " ".join(str(i.get(k, "")) for k in ["shortComment", "longComment"]).lower()
+                try:
+                    f = pd.Timestamp(i.get("date"))
+                    f = f.tz_localize("UTC") if f.tzinfo is None else f.tz_convert("UTC")
+                except Exception:
+                    f = None
+                if nm in esp and esp[nm]["fecha"] is not None and (f is None or f <= esp[nm]["fecha"]):
+                    continue
+                reg = None
                 if "season" in txt and ("out for" in txt or "season-ending" in txt or "rest of" in txt):
-                    regreso_espn[norm(a.get("displayName", ""))] = ULT_SEM + 1
-                elif rd:
-                    f = datetime.fromisoformat(rd[:10]).replace(tzinfo=timezone.utc)
-                    fut = cal[cal["inicio"] >= f]["week"]
-                    regreso_espn[norm(a.get("displayName", ""))] = int(fut.min()) if len(fut) else ULT_SEM + 1
+                    reg = ULT_SEM + 1
+                elif det.get("returnDate"):
+                    reg = semana_de(datetime.fromisoformat(str(det["returnDate"])[:10]).replace(tzinfo=timezone.utc))
+                pr = prob_espn(st, txt)
+                if re.search(r"underwent|surgery|surgical|will miss|ruled out|placed on (injured )?reserve", txt) and \
+                        not re.search(r"expected to play|will play|cleared|return(ed)? to practice|activated", txt):
+                    pr = 0.0
+                    if reg is None and re.search(r"surgery|surgical|underwent", txt):
+                        reg = semana + 4
+                esp[nm] = dict(st=st, pr=pr, reg=reg, fecha=f, txt=txt)
     except Exception as e:
         print(f"AVISO: no pude leer las lesiones de ESPN ({e}); uso solo Sleeper")
-    out = {}
+    hay_espn = len(esp) > 50  # el reporte de ESPN cargó completo
+
+    # 2) Sleeper + ESPN
+    out, equipo_de, cambios = {}, {}, []
     for sid, p in (sl_players or {}).items():
-        st = p.get("injury_status")
-        if not st or not p.get("team"):
+        if not p.get("team"):
             continue
         nm = norm(p.get("full_name") or f"{p.get('first_name', '')} {p.get('last_name', '')}")
-        pr = prob.get(st, 1)
-        if nueva and st in ("Out", "Doubtful", "Questionable"):
-            pr = {"Out": 0.5, "Doubtful": 0.6, "Questionable": 0.9}[st]  # estado del partido pasado; falta el reporte nuevo
-            st = st + " · de la semana pasada"
-        reg = regreso_espn.get(nm)
+        equipo_de.setdefault(nm, p["team"])
+        st = p.get("injury_status")
+        e = esp.get(nm)
+        reciente = bool(e and e["pr"] is not None and e["fecha"] is not None
+                        and (ahora - e["fecha"]).days <= ESPN_DIAS)
+        if not st and not reciente:
+            continue
+        cuerpo = p.get("injury_body_part") or ""
+        if reciente:
+            pr, fuente = e["pr"], f"ESPN: {e['st']} ({e['fecha']:%d-%m})"
+            reg = e["reg"]
+            if not st and pr <= 0.5:
+                cambios.append(f"{p.get('full_name')}: sin estado en Sleeper → ESPN {e['st']} (prob {pr:.0%})")
+            if st and abs(prob.get(st, 1) - pr) >= 0.3:
+                cambios.append(f"{p.get('full_name')}: Sleeper {st} → ESPN {e['st']} (prob {pr:.0%})")
+        else:
+            pr, fuente = prob.get(st, 1), f"Sleeper: {st}"
+            reg = e["reg"] if e else None
+            viejo = st in ("Out", "Doubtful", "Questionable") and (nueva or (hay_espn and not e))
+            if viejo:
+                pr = {"Out": 0.5, "Doubtful": 0.6, "Questionable": 0.9}[st]
+                fuente += " · de la semana pasada" if nueva else " · ESPN ya no lo lista"
+                cambios.append(f"{p.get('full_name')}: Sleeper {st} viejo → prob {pr:.0%}")
         if reg is None:
-            reg = semana + 4 if st in ("IR", "PUP") else (semana + 1 if pr == 0 else 0)
+            reg = semana + 4 if st in ("IR", "PUP") and pr == 0 else (semana + 1 if pr == 0 else 0)
         out[(nm, p["team"])] = dict(prob=pr, regreso=int(reg) if pr < 0.5 else 0,
-                                    estado=f"Sleeper: {st}" + (f" ({p.get('injury_body_part')})" if p.get("injury_body_part") else ""),
-                                    lesion=p.get("injury_body_part") or "", nota=p.get("injury_notes") or "")
+                                    estado=fuente + (f" ({cuerpo})" if cuerpo else ""),
+                                    lesion=cuerpo, nota=p.get("injury_notes") or (e["txt"][:160] if e else ""))
+    # jugadores que solo ESPN reporta (Sleeper todavía sin estado)
+    for nm, e in esp.items():
+        tm = equipo_de.get(nm)
+        if not tm or (nm, tm) in out or e["pr"] is None or e["pr"] >= 1:
+            continue
+        if e["fecha"] is None or (ahora - e["fecha"]).days > ESPN_DIAS:
+            continue
+        reg = e["reg"] if e["reg"] is not None else (semana + 1 if e["pr"] == 0 else 0)
+        out[(nm, tm)] = dict(prob=e["pr"], regreso=int(reg) if e["pr"] < 0.5 else 0,
+                             estado=f"ESPN: {e['st']} ({e['fecha']:%d-%m})", lesion="", nota=e["txt"][:160])
+        cambios.append(f"{nm} ({tm}): solo en ESPN, {e['st']} → prob {e['pr']:.0%}")
+    print(f"Lesiones: {len(out)} jugadores con estado ({len(esp)} en el reporte de ESPN)")
+    for c in cambios[:40]:
+        print("  " + c)
     # Ajustes manuales opcionales (ajustes.csv en la raíz del repo): Jugador,Equipo,Prob,Regreso,Ajuste,Nota
     ruta = os.path.join(RAIZ, "ajustes.csv")
     if os.path.exists(ruta):
@@ -563,7 +639,7 @@ def main():
 
     cal = calendario(games, TEMPORADA)
     fac = factores_rival(pg26, pg25)
-    les = estado_lesiones(slp, espn, cal, semana, nueva)
+    les = estado_lesiones(slp, espn, cal, semana, nueva, ahora)
     import reemplazos; df, proy, det = proyectar(df, cal, fac, les, semana, ahora, lambda d: reemplazos.Reemplazos(d, pg26, slp, gsis_a_sl, tasas)); import mezcla; proy = mezcla.aplicar(df, proy, semana, cal, ahora, sl_a_gsis, PTS, TEMPORADA); import kdst; proy = kdst.aplicar(df, proy, semana, cal, ahora, pg26); import clima; proy0 = proy; proy, AJ = clima.aplicar(df, proy, games, cal, semana, slp); clima.guardar(df, proy0, proy, semana, cal, ahora); clima.medir(pg26)
 
     # Puntos ROS: semanas restantes (la actual solo si su partido no empezó)
