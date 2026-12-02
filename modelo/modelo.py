@@ -53,7 +53,7 @@ URL = dict(
     sl_rosters="https://api.sleeper.app/v1/league/{lg}/rosters",
     sl_users="https://api.sleeper.app/v1/league/{lg}/users",
     espn_inj="https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries",
-        nfl_inj=NV + "/injuries/injuries_{y}.csv",     
+    nfl_inj=NV + "/injuries/injuries_{y}.csv",
 )
 PBP_COLS = ["season_type", "week", "play_type", "rusher_player_id", "receiver_player_id", "yardline_100",
             "rushing_yards", "receiving_yards", "rush_touchdown", "pass_touchdown", "complete_pass",
@@ -246,9 +246,7 @@ def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None, nfl=
                     continue
                 det = i.get("details", {}) or {}
                 st = str(i.get("status") or (det.get("fantasyStatus") or {}).get("description") or "")
-                t0 = " ".join(str(i.get(k) 
-or "") for k in ["shortComment",
-"longComment"]).strip()
+                t0 = " ".join(str(i.get(k) or "") for k in ["shortComment", "longComment"]).strip()
                 txt = t0.lower()
                 try:
                     f = pd.Timestamp(i.get("date"))
@@ -268,7 +266,8 @@ or "") for k in ["shortComment",
                     pr = 0.0
                     if reg is None and re.search(r"surgery|surgical|underwent", txt):
                         reg = semana + 4
-                nota_e = (f"ESPN {f:%d-%m}: " if f is not None else "ESPN: ") + t0 if t0 else ""                 esp[nm] = dict(st=st, pr=pr, reg=reg, fecha=f, txt=txt, nota=nota_e[:700])
+                nota_e = (f"ESPN {f:%d-%m}: " if f is not None else "ESPN: ") + t0 if t0 else ""
+                esp[nm] = dict(st=st, pr=pr, reg=reg, fecha=f, txt=txt, nota=nota_e[:700])
     except Exception as e:
         print(f"AVISO: no pude leer las lesiones de ESPN ({e}); uso solo Sleeper")
     hay_espn = len(esp) > 50  # el reporte de ESPN cargó completo
@@ -321,7 +320,7 @@ or "") for k in ["shortComment",
     print(f"Lesiones: {len(out)} jugadores con estado ({len(esp)} en el reporte de ESPN)")
     for c in cambios[:40]:
         print("  " + c)
-        # 3) Reporte oficial de lesiones de la NFL (nflverse): estado del partido y práctica de la semana.
+    # 3) Reporte oficial de lesiones de la NFL (nflverse): estado del partido y práctica de la semana.
     #    Es la fuente oficial, así que manda sobre Sleeper y ESPN en la semana actual (ajustes.csv sigue encima).
     try:
         if nfl is not None and len(nfl):
@@ -370,7 +369,7 @@ or "") for k in ["shortComment",
             print("Lesiones NFL oficial: sin reporte (nflverse no lo tiene todavía); uso Sleeper y ESPN")
     except Exception as e:
         print(f"AVISO: no pude leer el reporte oficial de la NFL ({e}); uso Sleeper y ESPN")
-       # 4) Regreso coherente: si no juega esta semana, no puede "volver" esta misma semana.
+    # 4) Regreso coherente: si no juega esta semana, no puede "volver" esta misma semana.
     #    Si la nota habla de semanas ("4-6 weeks") se usa el plazo más largo; con cirugía, mínimo 4 semanas;
     #    "season-ending" / "rest of the season" = no vuelve.
     for k, v in out.items():
@@ -388,7 +387,7 @@ or "") for k in ["shortComment",
         minimo = min(minimo, ULT_SEM + 1)
         reg = int(v.get("regreso") or 0)
         if reg < minimo:
-            v["regreso"] = minimo          
+            v["regreso"] = minimo
     # Ajustes manuales opcionales (ajustes.csv en la raíz del repo): Jugador,Equipo,Prob,Regreso,Ajuste,Nota
     ruta = os.path.join(RAIZ, "ajustes.csv")
     if os.path.exists(ruta):
