@@ -246,7 +246,10 @@ def estado_lesiones(sl_players, espn, cal, semana, nueva=False, ahora=None, nfl=
                     continue
                 det = i.get("details", {}) or {}
                 st = str(i.get("status") or (det.get("fantasyStatus") or {}).get("description") or "")
-                t0 = " ".join(str(i.get(k) or "") for k in ["shortComment", "longComment"]).strip()                 txt = t0.lower()
+                t0 = " ".join(str(i.get(k) 
+or "") for k in ["shortComment",
+"longComment"]).strip()
+                txt = t0.lower()
                 try:
                     f = pd.Timestamp(i.get("date"))
                     f = f.tz_localize("UTC") if f.tzinfo is None else f.tz_convert("UTC")
